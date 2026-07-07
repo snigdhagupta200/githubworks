@@ -1,0 +1,18 @@
+{
+  "name": "github-actions-demo",
+  "version": "1.0.0",
+  "description": "An interactive project to learn and demo GitHub Actions",
+  "main": "app.js",
+  "type": "module",
+  "scripts": {
+    "test": "node --test src/math.test.js"
+  },
+  "keywords": [
+    "github-actions",
+    "ci-cd",
+    "demo",
+    "learning"
+  ],
+  "author": "Antigravity",
+  "license": "MIT"
+}

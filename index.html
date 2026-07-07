@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitHub Actions Learning Hub & Demo</title>
+  <meta name="description" content="An interactive playground and guide to mastering CI/CD pipelines with GitHub Actions. Learn concepts, simulate workflows, generate YAML, and take quizzes.">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <!-- FontAwesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient background glows -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="navbar-container">
+      <a href="#" class="brand" id="brand-link">
+        <i class="fa-brands fa-github text-gradient"></i>
+        <span>Actions<span class="text-gradient">Labs</span></span>
+      </a>
+      <nav class="nav-menu" id="nav-menu">
+        <a href="#features" class="nav-link active" id="nav-features"><i class="fa-solid fa-circle-info"></i> Features</a>
+        <a href="#simulator" class="nav-link" id="nav-simulator"><i class="fa-solid fa-play"></i> Pipeline Simulator</a>
+        <a href="#builder" class="nav-link" id="nav-builder"><i class="fa-solid fa-wand-magic-sparkles"></i> YAML Builder</a>
+        <a href="#quiz" class="nav-link" id="nav-quiz"><i class="fa-solid fa-trophy"></i> Action Quiz</a>
+        <a href="#templates" class="nav-link" id="nav-templates"><i class="fa-solid fa-code"></i> Templates</a>
+        <a href="#setup-guide" class="nav-link btn-setup" id="nav-setup"><i class="fa-solid fa-rocket"></i> Go Live</a>
+      </nav>
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="content-container">
+    <!-- Hero / Intro Section -->
+    <section id="features" class="hero-section">
+      <div class="hero-content">
+        <span class="badge"><i class="fa-solid fa-sparkles"></i> Build, Test, & Deploy Automatically</span>
+        <h1>Automate Your Workflow with <span class="text-gradient">GitHub Actions</span></h1>
+        <p class="hero-lead">
+          Streamline your software development life cycle. Set up continuous integration (CI) and continuous deployment (CD) pipelines inside your repository without managing external servers.
+        </p>
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fa-solid fa-clock"></i></div>
+            <h3>2,000 Free Minutes</h3>
+            <p>Get 2,000 free runner minutes per month for private repositories. Unlimited free minutes for public open-source projects.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fa-solid fa-vial"></i></div>
+            <h3>Automate Testing</h3>
+            <p>Execute your test suites automatically on every single push or pull request to identify breaking bugs early.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fa-solid fa-box-open"></i></div>
+            <h3>Build & Package</h3>
+            <p>Compile source code, package web projects, build Docker containers, and publish them to registries seamlessly.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+            <h3>Continuous Deploy</h3>
+            <p>Deploy code directly to production hosts like AWS, Azure, Google Cloud, Heroku, or GitHub Pages instantly when a build succeeds.</p>
+          </div>
+        </div>
+        <div class="hero-cta">
+          <a href="#simulator" class="btn btn-primary" id="hero-btn-simulator">Launch Simulator <i class="fa-solid fa-arrow-right"></i></a>
+          <a href="#setup-guide" class="btn btn-secondary" id="hero-btn-setup">Read Setup Guide</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pipeline Simulator Section -->
+    <section id="simulator" class="simulator-section section-padding">
+      <div class="section-header">
+        <h2>Interactive <span class="text-gradient">Pipeline Simulator</span></h2>
+        <p>Trigger a simulated Git push event and watch the runner spin up, execute test jobs, build artifacts, and deploy code.</p>
+      </div>
+
+      <div class="simulator-layout">
+        <!-- Control Panel -->
+        <div class="sim-panel sim-controls-panel">
+          <h3>Simulation Controls</h3>
+          <p class="panel-desc">Choose a trigger event and test scenario to start the runner.</p>
+          
+          <div class="control-group">
+            <label>Trigger Event</label>
+            <div class="radio-cards">
+              <label class="radio-card active" id="label-trigger-push">
+                <input type="radio" name="trigger-event" value="push" checked>
+                <i class="fa-solid fa-code-commit"></i>
+                <div>
+                  <strong>git push</strong>
+                  <span>Main branch push</span>
+                </div>
+              </label>
+              <label class="radio-card" id="label-trigger-pr">
+                <input type="radio" name="trigger-event" value="pull_request">
+                <i class="fa-solid fa-code-pull-request"></i>
+                <div>
+                  <strong>pull request</strong>
+                  <span>PR into main branch</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>Test Code Scenario</label>
+            <div class="select-wrapper">
+              <select id="sim-scenario" class="form-select">
+                <option value="success">All Tests Passing (Green Build)</option>
+                <option value="failure">Divide by Zero Error (Failing Build)</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="btn-run-simulation" class="btn btn-primary btn-block">
+            <i class="fa-solid fa-play"></i> Trigger Workflow Run
+          </button>
+          
+          <div class="pipeline-info-box">
+            <h4><i class="fa-solid fa-circle-info"></i> Pipeline Meta</h4>
+            <ul class="meta-list">
+              <li><strong>Runner:</strong> <code>ubuntu-latest</code> (Hosted VM)</li>
+              <li><strong>Active Jobs:</strong> 2 (Tests & Deploy)</li>
+              <li><strong>Env Variables:</strong> <code>GITHUB_TOKEN</code> automatically injected</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Flow Visualizer -->
+        <div class="sim-panel sim-visualizer-panel">
+          <div class="visualizer-header">
+            <h3>Workflow Visualization</h3>
+            <span class="run-status-badge idle" id="sim-run-status"><i class="fa-solid fa-circle-notch"></i> Idle</span>
+          </div>
+
+          <div class="pipeline-canvas">
+            <!-- Event Card -->
+            <div class="pipeline-node node-event" id="node-event">
+              <i class="fa-solid fa-bolt"></i>
+              <div class="node-details">
+                <span class="node-type">Trigger Event</span>
+                <span class="node-name" id="node-event-name">git push</span>
+              </div>
+            </div>
+
+            <!-- Connector Arrow -->
+            <div class="connector" id="connector-1"></div>
+
+            <!-- Job 1: Test -->
+            <div class="pipeline-node node-job" id="node-job-test">
+              <div class="node-header">
+                <i class="fa-solid fa-gears"></i>
+                <div class="node-details">
+                  <span class="node-type">Job: Test</span>
+                  <span class="node-status" id="status-job-test">Queued</span>
+                </div>
+              </div>
+              <ul class="step-list">
+                <li id="step-test-checkout"><i class="fa-regular fa-circle"></i> Checkout Repo</li>
+                <li id="step-test-setup"><i class="fa-regular fa-circle"></i> Setup Node 20</li>
+                <li id="step-test-deps"><i class="fa-regular fa-circle"></i> Install deps</li>
+                <li id="step-test-run"><i class="fa-regular fa-circle"></i> Run Tests</li>
+              </ul>
+            </div>
+
+            <!-- Connector Arrow -->
+            <div class="connector" id="connector-2"></div>
+
+            <!-- Job 2: Deploy -->
+            <div class="pipeline-node node-job" id="node-job-deploy">
+              <div class="node-header">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <div class="node-details">
+                  <span class="node-type">Job: Deploy</span>
+                  <span class="node-status" id="status-job-deploy">Queued</span>
+                </div>
+              </div>
+              <ul class="step-list">
+                <li id="step-deploy-checkout"><i class="fa-regular fa-circle"></i> Checkout Repo</li>
+                <li id="step-deploy-pages"><i class="fa-regular fa-circle"></i> Configure Pages</li>
+                <li id="step-deploy-upload"><i class="fa-regular fa-circle"></i> Upload Artifacts</li>
+                <li id="step-deploy-publish"><i class="fa-regular fa-circle"></i> Publish to Pages</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Terminal Log -->
+        <div class="sim-panel sim-log-panel">
+          <div class="terminal-header">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="terminal-title">Runner Logs - ubuntu-latest</span>
+          </div>
+          <div class="terminal-body" id="terminal-logs">
+            <div class="log-line system">[SYSTEM] Ready to trigger simulated runner...</div>
+            <div class="log-line system">[SYSTEM] Choose options on the left and click 'Trigger Workflow Run' to start.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workflow YAML Builder Section -->
+    <section id="builder" class="builder-section section-padding">
+      <div class="section-header">
+        <h2>Interactive <span class="text-gradient">Workflow YAML Builder</span></h2>
+        <p>Configure options and instantly generate a production-ready GitHub Actions YAML workflow file to copy into your codebase.</p>
+      </div>
+
+      <div class="builder-layout">
+        <!-- Configuration form -->
+        <div class="builder-form-panel">
+          <h3>Configure Workflow</h3>
+          
+          <div class="form-group">
+            <label for="wf-name">Workflow Name</label>
+            <input type="text" id="wf-name" class="form-control" value="CI Test and Build">
+          </div>
+
+          <div class="form-group">
+            <label>Trigger Events</label>
+            <div class="checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="wf-event-push" checked> Push to branches
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="wf-event-pr" checked> Pull Request into target branches
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="wf-event-manual"> Manual run (workflow_dispatch)
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="wf-branches">Target Branches (Comma separated)</label>
+            <input type="text" id="wf-branches" class="form-control" value="main, dev">
+          </div>
+
+          <div class="form-group">
+            <label for="wf-env">Runtime Language</label>
+            <select id="wf-env" class="form-select">
+              <option value="node">Node.js (JavaScript/TypeScript)</option>
+              <option value="python">Python</option>
+              <option value="docker">Docker Container</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Build & Run Steps</label>
+            <div class="checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="wf-step-lint" checked> Run Linter / Code Quality Check
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="wf-step-test" checked> Run Automated Test Suite
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="wf-step-build"> Compile/Build production bundle
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generated YAML preview -->
+        <div class="builder-preview-panel">
+          <div class="preview-header">
+            <h3>Generated YAML File</h3>
+            <button id="btn-copy-yaml" class="btn btn-copy" aria-label="Copy YAML to Clipboard">
+              <i class="fa-regular fa-copy"></i> Copy Code
+            </button>
+          </div>
+          <div class="yaml-file-name">
+            <i class="fa-regular fa-file-code"></i> <code>.github/workflows/workflow.yml</code>
+          </div>
+          <pre class="yaml-output"><code id="yaml-code"># YAML code will load here...</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiz Section -->
+    <section id="quiz" class="quiz-section section-padding">
+      <div class="section-header">
+        <h2>GitHub Actions <span class="text-gradient">Knowledge Challenge</span></h2>
+        <p>Test your knowledge of workflows, runners, triggers, and syntax. Aim for a perfect 5/5 score!</p>
+      </div>
+
+      <div class="quiz-container">
+        <!-- Quiz progress bar -->
+        <div class="quiz-progress-bar">
+          <div class="quiz-progress-fill" id="quiz-progress" style="width: 0%;"></div>
+        </div>
+
+        <!-- Quiz Panel -->
+        <div class="quiz-card" id="quiz-card">
+          <div class="quiz-question-header">
+            <span class="question-number" id="quiz-q-num">Question 1 of 5</span>
+            <span class="quiz-score" id="quiz-score-val">Score: 0/0</span>
+          </div>
+          <h3 class="question-text" id="quiz-question">Loading question...</h3>
+          <div class="quiz-options" id="quiz-options">
+            <!-- Options dynamically added -->
+          </div>
+          <div class="quiz-feedback hidden" id="quiz-feedback">
+            <div class="feedback-title">
+              <i class="fa-solid fa-circle-check"></i> <span id="feedback-result-text">Correct!</span>
+            </div>
+            <p class="feedback-explanation" id="feedback-explanation">Explanation...</p>
+            <button id="btn-next-question" class="btn btn-primary">Next Question <i class="fa-solid fa-arrow-right"></i></button>
+          </div>
+        </div>
+
+        <!-- Quiz Completion Screen (Hidden by default) -->
+        <div class="quiz-completion hidden" id="quiz-completion">
+          <div class="congrats-icon"><i class="fa-solid fa-trophy"></i></div>
+          <h2>Quiz Completed!</h2>
+          <p class="completion-score-text">You scored <span id="final-score" class="score-highlight">0</span> out of <span class="total-q">5</span></p>
+          <p class="completion-evaluation" id="completion-eval">Keep learning and try again!</p>
+          <button id="btn-restart-quiz" class="btn btn-primary">Restart Quiz</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Templates Section -->
+    <section id="templates" class="templates-section section-padding">
+      <div class="section-header">
+        <h2>Production-Ready <span class="text-gradient">Workflow Templates</span></h2>
+        <p>Ready to deploy. Switch tabs to grab configuration files for common tech stacks.</p>
+      </div>
+
+      <div class="templates-container">
+        <div class="template-tabs">
+          <button class="tab-btn active" id="tab-node" data-target="tmpl-node"><i class="fa-brands fa-node-js"></i> Node.js CI</button>
+          <button class="tab-btn" id="tab-python" data-target="tmpl-python"><i class="fa-brands fa-python"></i> Python CI</button>
+          <button class="tab-btn" id="tab-docker" data-target="tmpl-docker"><i class="fa-brands fa-docker"></i> Docker Push</button>
+          <button class="tab-btn" id="tab-pages" data-target="tmpl-pages"><i class="fa-solid fa-cloud-arrow-up"></i> GitHub Pages</button>
+        </div>
+
+        <div class="template-content">
+          <!-- Node.js template -->
+          <div class="template-pane active" id="tmpl-node">
+            <div class="pane-header">
+              <h4>Node.js CI Workflow</h4>
+              <button class="btn btn-copy copy-tmpl-btn" data-source="tmpl-node-code"><i class="fa-regular fa-copy"></i> Copy</button>
+            </div>
+            <pre><code id="tmpl-node-code">name: Node.js CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x, 22.x]
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Use Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: npm ci
+
+    - name: Run builds (if any)
+      run: npm run build --if-present
+
+    - name: Run tests
+      run: npm test</code></pre>
+          </div>
+
+          <!-- Python template -->
+          <div class="template-pane" id="tmpl-python">
+            <div class="pane-header">
+              <h4>Python Test and Lint Workflow</h4>
+              <button class="btn btn-copy copy-tmpl-btn" data-source="tmpl-python-code"><i class="fa-regular fa-copy"></i> Copy</button>
+            </div>
+            <pre><code id="tmpl-python-code">name: Python application CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python 3.10
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.10"
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install flake8 pytest
+        if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+    - name: Lint with flake8
+      run: |
+        # stop the build if there are Python syntax errors or undefined names
+        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+        # exit-zero treats all errors as warnings. The GitHub editor is 127 chars wide
+        flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+
+    - name: Test with pytest
+      run: |
+        pytest</code></pre>
+          </div>
+
+          <!-- Docker template -->
+          <div class="template-pane" id="tmpl-docker">
+            <div class="pane-header">
+              <h4>Build & Push Docker Image to GitHub Packages (GHCR)</h4>
+              <button class="btn btn-copy copy-tmpl-btn" data-source="tmpl-docker-code"><i class="fa-regular fa-copy"></i> Copy</button>
+            </div>
+            <pre><code id="tmpl-docker-code">name: Build and Publish Docker Image
+
+on:
+  push:
+    branches: [ 'main' ]
+    tags: [ 'v*.*.*' ]
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to the Container registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata (tags, labels) for Docker
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}</code></pre>
+          </div>
+
+          <!-- GitHub Pages template -->
+          <div class="template-pane" id="tmpl-pages">
+            <div class="pane-header">
+              <h4>Publish Static Web Content to GitHub Pages</h4>
+              <button class="btn btn-copy copy-tmpl-btn" data-source="tmpl-pages-code"><i class="fa-regular fa-copy"></i> Copy</button>
+            </div>
+            <pre><code id="tmpl-pages-code">name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.' # Specify build directory, e.g., './dist' or '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Go Live Setup Guide -->
+    <section id="setup-guide" class="setup-section section-padding">
+      <div class="section-header">
+        <h2>Run This Project Live on <span class="text-gradient">Your GitHub Profile</span></h2>
+        <p>Convert this workspace into a live demo. Connect it to GitHub to trigger real runs and host this dashboard online!</p>
+      </div>
+
+      <div class="setup-guide-box">
+        <div class="step-block">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h4>Create a Repository on GitHub</h4>
+            <p>Go to your <a href="https://github.com/new" target="_blank" rel="noopener">GitHub dashboard</a> and create a new repository named <code>githubworks</code> (or any name you like). Keep it public (recommended for free minutes) and <strong>do not</strong> initialize it with a README, license, or .gitignore.</p>
+          </div>
+        </div>
+
+        <div class="step-block">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h4>Push the Code to Your Repository</h4>
+            <p>Open your local terminal in this project directory and run these commands to push the files:</p>
+            <pre class="terminal-command-box"><code># Initialize git repo
+git init
+
+# Add all files (including workflow directories)
+git add .
+
+# Make your first commit
+git commit -m "feat: setup github actions learning playground"
+
+# Rename default branch to main
+git branch -M main
+
+# Link to your new repository (replace username & repository-name)
+git remote add origin https://github.com/&lt;your-username&gt;/&lt;repository-name&gt;.git
+
+# Push the code to GitHub
+git push -u origin main</code></pre>
+          </div>
+        </div>
+
+        <div class="step-block">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h4>Enable GitHub Pages Deployment</h4>
+            <p>To let the deployment workflow host this dashboard for you:</p>
+            <ol>
+              <li>Go to your repository settings on GitHub.</li>
+              <li>Click on <strong>Pages</strong> in the left sidebar menu.</li>
+              <li>Under "Build and deployment" -> "Source", change it to <strong>GitHub Actions</strong> (instead of Deploy from branch).</li>
+              <li>This allows the <code>deploy.yml</code> workflow in this repository to run and host your site.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="step-block">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h4>Watch the Actions Run!</h4>
+            <p>Click on the <strong>Actions</strong> tab on your GitHub repository page. You will see two active runs:</p>
+            <ul>
+              <li><strong>Continuous Integration</strong>: Runs your test suite automatically.</li>
+              <li><strong>Deploy Interactive Guide to GitHub Pages</strong>: Builds and publishes your dashboard live.</li>
+            </ul>
+            <p>Once deployment finishes, GitHub will provide a link (usually <code>https://&lt;username&gt;.github.io/&lt;repo-name&gt;/</code>) to visit this interactive guide live online!</p>
+          </div>
+        </div>
+
+        <div class="step-block">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <h4>Test a Pipeline Failure (Self-Guided Practice)</h4>
+            <p>Want to see a real-world build fail? Edit the file <a href="file:///home/snigdha/Projects/githubworks/src/math.test.js" class="local-link">src/math.test.js</a> and deliberately change a test expectation (e.g. change <code>assert.strictEqual(add(2, 3), 5);</code> to <code>6</code>). Commit and push. Go to the Actions tab on GitHub and watch the pipeline turn red and send you an email alert!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-container">
+      <p>&copy; 2026 ActionsLabs. Built for pairing and learning GitHub Actions.</p>
+      <div class="footer-links">
+        <a href="https://docs.github.com/en/actions" target="_blank" rel="noopener"><i class="fa-solid fa-book"></i> GitHub Actions Docs</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Custom Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
