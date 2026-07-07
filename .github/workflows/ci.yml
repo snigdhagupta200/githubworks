@@ -1,3 +1,12 @@
+# =========================================================================
+# WHY THIS FILE IS NEEDED:
+# This workflow runs a Continuous Integration (CI) process.
+# In team settings, if a developer pushes broken code, it can break the build for everyone.
+# This workflow intercepts every git push and pull request, automatically runs the test suite
+# on a clean hosted machine, and reports whether the build is "green" (passing) or "red" (failing).
+# This prevents buggy code from being merged into production branches.
+# =========================================================================
+
 name: Continuous Integration
 
 on:

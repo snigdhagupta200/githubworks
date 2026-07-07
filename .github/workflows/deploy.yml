@@ -1,3 +1,12 @@
+# =========================================================================
+# WHY THIS FILE IS NEEDED:
+# This workflow runs a Continuous Deployment (CD) process.
+# Manually building, packaging, and deploying files to hosting servers is slow and error-prone.
+# This workflow automatically triggers whenever changes are merged into the "main" branch.
+# It packages the web content (HTML, CSS, JS) and deploys it directly to GitHub Pages.
+# This ensures the live site is always up-to-date with your latest code revisions automatically.
+# =========================================================================
+
 name: Deploy Interactive Guide to GitHub Pages
 
 on:

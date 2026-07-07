@@ -35,6 +35,22 @@ githubworks/
 
 ---
 
+## 🔍 Why are these workflow files needed?
+
+### 1. `ci.yml` (Continuous Integration)
+* **What it does**: Automatically checks out your code, sets up Node.js, installs dependencies, and runs the test suite (`npm test`) whenever you commit code or open a Pull Request.
+* **Why it's needed**:
+  * **Prevents Broken Code**: It acts as a safety gate. If you or a teammate write buggy code that breaks tests, `ci.yml` will fail (turn red). You will see a failure warning next to your commit and on Pull Requests, preventing you from merging broken code into production.
+  * **Fast Feedback**: Developers get instant feedback on whether their changes are compatible with the rest of the application without having to run tests manually every time.
+
+### 2. `deploy.yml` (Continuous Deployment)
+* **What it does**: Automatically publishes the interactive dashboard files (`index.html`, `style.css`, `app.js`) to GitHub Pages whenever code is pushed or merged into the `main` branch.
+* **Why it's needed**:
+  * **Automates Release**: Without this, you would have to build/compile your files manually, log in to a hosting service, and upload them one by one.
+  * **Guarantees Up-to-Date Sites**: As soon as code is approved and pushed to the main branch, it is live. This eliminates human error and guarantees the production version of your website is always in sync with your source code.
+
+---
+
 ## 🚀 How to Run This Project Live on GitHub
 
 To see GitHub Actions execute in real-time, push this project to your personal GitHub account.
